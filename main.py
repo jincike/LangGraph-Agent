@@ -1,9 +1,17 @@
+import sys
+import io
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+sys.stdin = io.TextIOWrapper(sys.stdin.buffer, encoding='utf-8')
+
+from langchain_core.messages import HumanMessage
 from agent.graph import graph
 
 while True:
 
     q=input(">>> ")
 
-    res=graph.invoke({"input":q})
+    res=graph.invoke({
+        "messages":[HumanMessage(content=q)]
+    })
 
-    print(res["result"])
+    print(res["messages"][-1].content)

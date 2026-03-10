@@ -1,5 +1,2 @@
-TOOLS=[]
-
-def register(tool):
-    TOOLS.append(tool)
-    return tool
+import tools.cpp_add_tool
+import tools.mission_tool
