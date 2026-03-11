@@ -2,12 +2,12 @@ import requests
 
 class CppClient:
 
-    BASE_URL="http://localhost:9000"
+    BASE_URL="http://localhost:9001"
 
-    def add(self,a,b):
+    def multiply(self,a,b):
 
         r=requests.get(
-            f"{self.BASE_URL}/add",
+            f"{self.BASE_URL}/multiply",
             params={"a":a,"b":b}
         )
 

@@ -3,5 +3,5 @@ TOOLS=[]
 def register_tool(tool):
 
     TOOLS.append(tool)
-    print("tools:", TOOLS)
+    print("add one tool, TOOLS:", TOOLS)
     return tool
