@@ -38,7 +38,13 @@ def safe_eval(expr: str) -> float:
 
 @register_tool
 def calculator(expr: str) -> str:
-    """安全计算数学表达式，支持 +, -, *, /, ** 运算"""
+    """计算数学表达式并返回结果。
+
+    适用场景：用户需要计算加减乘除、乘方等数学运算时使用。
+    支持运算符：+（加）、-（减）、*（乘）、/（除）、**（乘方）。
+    输入格式：字符串形式的数学表达式，例如 "3+5"、"2**8"、"(3+4)*2"。
+    注意：仅支持纯数学表达式，不支持变量或函数名。
+    """
     logger.info(f"calculator tool is called, with expr={expr}")
     try:
         result = safe_eval(expr)
