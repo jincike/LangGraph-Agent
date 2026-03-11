@@ -1,6 +1,8 @@
-from typing import Optional
 from langsmith import Client
 from config.settings import get_settings
+from observability.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 def get_tracer():
@@ -14,5 +16,5 @@ def get_tracer():
         client = Client(api_key=settings.LANGCHAIN_API_KEY)
         return client
     except Exception as e:
-        print(f"Failed to initialize LangSmith tracer: {e}")
+        logger.warning(f"Failed to initialize LangSmith tracer: {e}")
         return None

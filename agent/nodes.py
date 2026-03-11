@@ -1,3 +1,5 @@
+from langchain_core.messages import AIMessage
+
 from config.llm_config import get_llm
 from tools.registry import TOOLS
 from observability.logger import get_logger
@@ -22,7 +24,6 @@ def agent_node(state):
         }
     except Exception as e:
         logger.error(f"Agent node error: {e}")
-        from langchain_core.messages import AIMessage
         error_count = state.get("error_count", 0)
         return {
             "messages": [AIMessage(content=f"处理出错: {str(e)}")],
@@ -33,7 +34,6 @@ def agent_node(state):
 def error_handler_node(state):
     """错误处理节点"""
     logger.warning("Error handler triggered")
-    from langchain_core.messages import AIMessage
     return {
         "messages": [AIMessage(content="抱歉，处理请求时出现错误，请稍后重试。")]
     }

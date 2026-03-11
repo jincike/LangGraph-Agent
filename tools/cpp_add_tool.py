@@ -1,9 +1,11 @@
-from client.rpc_client import CppClient
+from client.rpc_client import RpcClient
 from tools.registry import register_tool
+from observability.logger import get_logger
 import ast
 import operator
 
-client = CppClient()
+logger = get_logger(__name__)
+client = RpcClient()
 
 
 def safe_eval(expr: str) -> float:
@@ -37,7 +39,7 @@ def safe_eval(expr: str) -> float:
 @register_tool
 def calculator(expr: str) -> str:
     """安全计算数学表达式，支持 +, -, *, /, ** 运算"""
-    print("calculator tool is called")
+    logger.info(f"calculator tool is called, with expr={expr}")
     try:
         result = safe_eval(expr)
         return str(result)

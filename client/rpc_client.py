@@ -1,7 +1,7 @@
 from client.base_client import BaseClient
 
 
-class CppClient(BaseClient):
+class RpcClient(BaseClient):
     """C++服务RPC客户端"""
 
     def add(self, a: int, b: int) -> int:

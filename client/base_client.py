@@ -6,13 +6,14 @@ from config.settings import get_settings
 
 
 class BaseClient:
-    """基础HTTP客户端，支持重试和错误处理"""
+    """基础HTTP客户端，支持连接池复用、重试和错误处理"""
 
     def __init__(self, base_url: Optional[str] = None, timeout: Optional[int] = None):
         settings = get_settings()
         self.base_url = base_url or settings.CPP_SERVICE_URL
         self.timeout = timeout or settings.CPP_SERVICE_TIMEOUT
         self.logger = logging.getLogger(self.__class__.__name__)
+        self.session = requests.Session()
 
     @retry(
         stop=stop_after_attempt(3),
@@ -32,7 +33,7 @@ class BaseClient:
             url = f"{self.base_url}{endpoint}"
             self.logger.info(f"Requesting {method} {url}")
 
-            response = requests.request(
+            response = self.session.request(
                 method=method,
                 url=url,
                 params=params,
@@ -44,7 +45,8 @@ class BaseClient:
             return response.json()
 
         except requests.HTTPError as e:
-            self.logger.error(f"HTTP error: {e}, response: {e.response.text if e.response else 'N/A'}")
+            response_preview = (e.response.text[:200] + "...") if e.response and len(e.response.text) > 200 else (e.response.text if e.response else "N/A")
+            self.logger.error(f"HTTP error: {e}, response: {response_preview}")
             raise
         except requests.RequestException as e:
             self.logger.error(f"Request failed: {e}")

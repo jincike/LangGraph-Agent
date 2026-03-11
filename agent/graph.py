@@ -29,8 +29,11 @@ def should_continue(state):
         logger.warning("Max iterations reached")
         return "end"
 
+    if not messages:
+        return "end"
+
     last = messages[-1]
-    if last.tool_calls:
+    if hasattr(last, "tool_calls") and last.tool_calls:
         return "tools"
 
     return "end"

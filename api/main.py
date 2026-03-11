@@ -1,5 +1,9 @@
+import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 from langchain_core.messages import HumanMessage
 from agent.graph import graph
@@ -13,7 +17,7 @@ app = FastAPI(title="LangGraph Agent API", version="1.0.0")
 
 
 class AgentRequest(BaseModel):
-    message: str
+    message: str = Field(..., min_length=1, max_length=5000)
     session_id: Optional[str] = None
 
 
@@ -49,8 +53,8 @@ async def invoke_agent(req: AgentRequest):
         )
 
     except Exception as e:
-        logger.error(f"Error invoking agent: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Error invoking agent: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @app.get("/health")

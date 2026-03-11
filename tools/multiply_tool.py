@@ -1,10 +1,13 @@
+from observability.logger import get_logger
 from tools.registry import register_tool
 from client.cpp_client import CppClient
 
-client=CppClient()
+logger = get_logger(__name__)
+client = CppClient()
+
 
 @register_tool
-def multiply_fun(a:int,b:int)->int:
+def multiply_fun(a: int, b: int) -> int:
     """计算两个数字相乘"""
-    print("multiply_fun tool is called")
-    return client.multiply(a,b)
+    logger.info(f"multiply_fun tool is called, with a={a}, b={b}")
+    return client.multiply(a, b)
