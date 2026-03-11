@@ -1,23 +1,14 @@
-import requests
+from client.base_client import BaseClient
 
-class CppClient:
 
-    BASE_URL="http://localhost:9000"
+class CppClient(BaseClient):
+    """C++服务RPC客户端"""
 
-    def add(self,a,b):
+    def add(self, a: int, b: int) -> int:
+        """调用C++加法服务"""
+        result = self.get("/add", params={"a": a, "b": b})
+        return result["result"]
 
-        r=requests.get(
-            f"{self.BASE_URL}/add",
-            params={"a":a,"b":b}
-        )
-
-        return r.json()["result"]
-
-    def create_mission(self,name):
-
-        r=requests.post(
-            f"{self.BASE_URL}/mission",
-            json={"name":name}
-        )
-
-        return r.json()
+    def create_mission(self, name: str) -> dict:
+        """创建任务"""
+        return self.post("/mission", json={"name": name})

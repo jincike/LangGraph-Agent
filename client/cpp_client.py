@@ -1,14 +1,10 @@
-import requests
+from client.base_client import BaseClient
 
-class CppClient:
 
-    BASE_URL="http://localhost:9001"
+class CppClient(BaseClient):
+    """C++服务客户端"""
 
-    def multiply(self,a,b):
-
-        r=requests.get(
-            f"{self.BASE_URL}/multiply",
-            params={"a":a,"b":b}
-        )
-
-        return r.json()["result"]
+    def multiply(self, a: int, b: int) -> int:
+        """调用C++乘法服务"""
+        result = self.get("/multiply", params={"a": a, "b": b})
+        return result["result"]

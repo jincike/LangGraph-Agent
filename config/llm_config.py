@@ -1,28 +1,17 @@
 from langchain_openai import ChatOpenAI
+from config.settings import get_settings
+
 
 def get_llm():
-#---------------------
-#初始化LLM
-#--------------------
+    """初始化LLM，使用配置文件"""
+    settings = get_settings()
+
     return ChatOpenAI(
-        # model="gpt-4o-mini",
-        # temperature=0
-
-        # 使用dp
-        #model="deepseek-chat",
-        #base_url="https://api.deepseek.com",
-        #api_key="sk-3493b7f9f140446d8025c6279dc744a0"
-
-        #自建VLLM
-        model="Qwen3-14B-AWQ",
-        api_key="EMPTY",
-        base_url="http://192.168.1.80:9000/v1",
-        temperature=0.6,
+        model=settings.LLM_MODEL,
+        api_key=settings.LLM_API_KEY,
+        base_url=settings.LLM_BASE_URL,
+        temperature=settings.LLM_TEMPERATURE,
         streaming=False,
-        max_tokens=512,
-        model_kwargs={
-            "tool_choice": "auto"
-        }
-        # ollama
-
+        max_tokens=settings.LLM_MAX_TOKENS,
+        model_kwargs={"tool_choice": "auto"}
     )
