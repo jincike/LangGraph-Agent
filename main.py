@@ -9,7 +9,9 @@ from agent.graph import graph
 
 while True:
 
-    q=input("请输入(Utf-8)>>> ")
+    #q=input("请输入(Utf-8)>>> ")
+    print("请输入>>> ", end="", flush=True)
+    q = sys.stdin.readline().strip()
 
     res=graph.invoke({
         "messages":[HumanMessage(content=q)]

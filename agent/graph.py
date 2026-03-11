@@ -29,6 +29,7 @@ builder.add_conditional_edges(
     }
 )
 
+#仅调用一次，不要循环调用
 #builder.add_edge("tools","agent")
 builder.add_edge("tools", END)
 
