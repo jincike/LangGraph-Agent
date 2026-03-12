@@ -14,7 +14,13 @@ def multiply_fun(a: int, b: int) -> int:
     与 calculator 的区别：本工具直接接受两个独立的整数参数，由 C++ 服务完成计算，
     适合需要验证后端服务调用的场景。
     输入格式：两个独立的整数 a 和 b，例如 a=3, b=6。
-    返回值：直接返回纯数字结果，不要汉字，不要放在box或者括号之内。
     """
-    logger.info(f"multiply_fun tool is called, with a={a}, b={b}")
-    return client.multiply(a, b)
+    try:
+        logger.info(f"multiply_fun tool is called, with a={a}, b={b}")
+        result = client.multiply(a,b)
+        logger.info(f"multiply_fun tool is called success, with result={result}")
+        return result
+    except Exception as e:
+        logger.error(f"multiply_fun tool error: {e}")
+        raise    # 让错误可见，不要被 LLM 静默 fallback
+   

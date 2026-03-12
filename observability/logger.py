@@ -9,7 +9,7 @@ def setup_logging():
     """配置日志系统"""
     settings = get_settings()
 
-    log_format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    log_format = "%(asctime)s - [%(thread)d] - %(name)s - %(levelname)s - %(message)s"
 
     # 配置stdout处理编码错误
     if hasattr(sys.stdout, 'buffer'):
