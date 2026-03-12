@@ -14,7 +14,9 @@ class Settings(BaseSettings):
     LLM_MAX_TOKENS: int = 512
 
     # C++服务配置
-    CPP_SERVICE_URL: str = "http://localhost:9001"
+    USE_GRPC: bool = True                            # True=gRPC, False=HTTP
+    CPP_GRPC_ADDRESS: str = "localhost:50051"        # gRPC 地址
+    CPP_SERVICE_URL: str = "http://localhost:9001"   # HTTP 地址（备用）
     CPP_SERVICE_TIMEOUT: int = 30
 
     # 日志配置

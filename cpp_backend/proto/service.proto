@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package cpp_service;
+
+// C++ 后端服务接口定义
+service CppService {
+    // 加法
+    rpc Add(AddRequest) returns (AddResponse);
+
+    // 乘法
+    rpc Multiply(MultiplyRequest) returns (MultiplyResponse);
+
+    // 创建任务
+    rpc CreateMission(CreateMissionRequest) returns (CreateMissionResponse);
+}
+
+// ── Add ──────────────────────────────────────────────────────────────────────
+message AddRequest {
+    int32 a = 1;
+    int32 b = 2;
+}
+
+message AddResponse {
+    int32 result = 1;
+}
+
+// ── Multiply ─────────────────────────────────────────────────────────────────
+message MultiplyRequest {
+    int32 a = 1;
+    int32 b = 2;
+}
+
+message MultiplyResponse {
+    int32 result = 1;
+}
+
+// ── CreateMission ─────────────────────────────────────────────────────────────
+message CreateMissionRequest {
+    string name = 1;
+}
+
+message CreateMissionResponse {
+    string status = 1;  // "success" or error description
+    int32  id     = 2;  // assigned mission id
+}

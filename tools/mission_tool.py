@@ -1,7 +1,7 @@
-from client.rpc_client import RpcClient
+from client.service_client import ServiceClient
 from tools.registry import register_tool
 
-client = RpcClient()
+client = ServiceClient()
 
 
 @register_tool
