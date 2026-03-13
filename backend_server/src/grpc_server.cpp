@@ -31,8 +31,6 @@ public:
     {
         int32_t result = add_impl(request->a(), request->b());
         response->set_result(result);
-        std::cout << "[Add] " << request->a() << " + " << request->b()
-                  << " = " << result << std::endl;
         return Status::OK;
     }
 
@@ -42,8 +40,6 @@ public:
     {
         int32_t result = multiply_impl(request->a(), request->b());
         response->set_result(result);
-        std::cout << "[Multiply] " << request->a() << " * " << request->b()
-                  << " = " << result << std::endl;
         return Status::OK;
     }
 
@@ -54,8 +50,6 @@ public:
         auto [status, id] = create_mission_impl(request->name());
         response->set_status(status);
         response->set_id(id);
-        std::cout << "[CreateMission] name=" << request->name()
-                  << " status=" << status << " id=" << id << std::endl;
         return Status::OK;
     }
 };
