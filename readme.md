@@ -183,14 +183,62 @@ curl -X POST "http://localhost:8000/agent/invoke" \
 
 ### 添加新工具
 
-```python
-from tools.registry import registry
+以添加 `get_resource` 工具为例，展示完整流程：
 
-@registry.register(category="math", version="1.0")
-def my_tool(x: int) -> int:
-    """工具描述"""
-    return x * 2
+**步骤 1：创建工具文件**
+
+在 `tools/` 目录创建 `get_resource_tool.py`：
+
+```python
+from tools.registry import register_tool
+from observability.logger import get_logger
+
+logger = get_logger(__name__)
+
+@register_tool
+def get_resource(resource_id: int) -> str:
+    """
+    获取资源信息
+
+    Args:
+        resource_id: 资源ID
+    """
+    try:
+        logger.info(f"get_resource called with id={resource_id}")
+        # 实现业务逻辑（可调用后端服务）
+        result = f"Resource-{resource_id}"
+        logger.info(f"get_resource success: {result}")
+        return result
+    except Exception as e:
+        logger.error(f"get_resource error: {e}")
+        raise
 ```
+
+**步骤 2：注册工具**
+
+在 `tools/__init__.py` 中导入（触发装饰器）：
+
+```python
+# 导入模块触发 @register_tool 装饰器
+import tools.cpp_add_tool
+import tools.multiply_tool
+import tools.mission_tool
+import tools.get_resource_tool  # 新增
+```
+
+**步骤 3：测试工具**
+
+```bash
+python main.py
+# 输入: 获取资源123的信息
+```
+
+**（可选）步骤 4：扩展后端服务**
+
+如需调用 C++ 后端，参考 [backend_server/README.md](backend_server/README.md)：
+1. 在 `service_impl.cpp` 添加业务逻辑
+2. 在 `grpc_server.cpp` 和 `crow_server.cpp` 添加协议适配
+3. 在 Python 工具中通过 `ServiceClient` 调用
 
 ### 自定义节点
 
