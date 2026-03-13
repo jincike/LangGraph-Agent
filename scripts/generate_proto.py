@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent          # LangGraph_demo/
-PROTO_FILE = ROOT / "cpp_backend" / "proto" / "service.proto"
+PROTO_FILE = ROOT / "backend_server" / "proto" / "service.proto"
 PROTO_DIR  = PROTO_FILE.parent
 OUT_DIR    = ROOT / "client" / "generated"
 

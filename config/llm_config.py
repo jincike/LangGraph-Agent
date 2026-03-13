@@ -13,5 +13,4 @@ def get_llm():
         temperature=settings.LLM_TEMPERATURE,
         streaming=False,
         max_tokens=settings.LLM_MAX_TOKENS,
-        model_kwargs={"tool_choice": "auto"}
     )

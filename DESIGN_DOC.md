@@ -60,6 +60,8 @@ LangGraph 是构建 Agent 工作流的编排框架，将 Agent 的执行过程�
 | Pydantic | 2.0+ | 数据验证 | 类型安全、配置管理 |
 | Tenacity | 8.2+ | 重试机制 | 灵活的重试策略 |
 | Pytest | 8.0+ | 测试框架 | 简洁、功能强大 |
+| gRPC / Protobuf | 1.50+ / 3.21+ | C++ 后端通信（生产） | 强类型接口契约，高性能二进制序列化 |
+| Crow | 1.0+ | C++ HTTP 服务（调试） | 轻量 header-only，快速暴露 REST 接口 |
 
 ---
 
@@ -120,10 +122,13 @@ LangGraph 是构建 Agent 工作流的编排框架，将 Agent 的执行过程�
           ▼                              ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                    外部服务层                                │
-│  ┌──────────────┐              ┌──────────────┐            │
-│  │ C++ Service  │              │ C++ Service  │            │
-│  │ (Port 9001)  │              │ (Port 9000)  │            │
-│  └──────────────┘              └──────────────┘            │
+│  ┌──────────────────────────────────────────────────┐    │
+│  │          cpp_service_server（同一 C++ 进程）        │    │
+│  │  ┌─────────────────┐   ┌─────────────────────┐   │    │
+│  │  │  gRPC Server    │   │   Crow HTTP Server  │   │    │
+│  │  │  (Port 50051)   │   │   (Port 9001)       │   │    │
+│  │  └─────────────────┘   └─────────────────────┘   │    │
+│  └──────────────────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────────────┘
 
 横切关注点:
@@ -151,10 +156,15 @@ LangGraph 是构建 Agent 工作流的编排框架，将 Agent 的执行过程�
 
 #### 服务集成层
 - **Base Client**: 统一的 HTTP 客户端，支持重试和日志
-- **CPP/RPC Client**: 具体的服务客户端实现
+- **GrpcServiceClient**: gRPC 客户端，生产环境推荐（`USE_GRPC=true`）
+- **HttpServiceClient**: HTTP 客户端，调试 / 备用（`USE_GRPC=false`）
+- **ServiceClient**: 工厂函数，根据配置自动选择 gRPC 或 HTTP
 
 #### 外部服务层
-- **C++ Services**: 后端业务服务
+
+- **cpp_service_server**: 同一 C++ 进程内运行两个服务器线程
+  - gRPC Server（50051）：生产通信协议，低延迟高吞吐
+  - Crow HTTP Server（9001）：REST 接口，便于调试和 HTTP 客户端调用
 
 ---
 
@@ -589,16 +599,27 @@ LANGCHAIN_PROJECT=langgraph-cpp-agent
 python -m venv venv
 source venv/bin/activate
 
-# 2. 安装依赖
+# 2. 安装 Python 依赖
 pip install -r requirements.txt
 
-# 3. 配置环境
+# 3. 安装 C++ 依赖（Ubuntu / Debian）
+sudo apt-get install -y \
+    libprotobuf-dev protobuf-compiler \
+    libgrpc++-dev libgrpc-dev \
+    protobuf-compiler-grpc \
+    libcrow-dev
+
+# 4. 配置环境
 cp .env.example .env
 # 编辑 .env
 
-# 4. 启动服务
-python cpp_backend/fack_cpp_server.py  # 终端1
-python main.py                          # 终端2
+# 5. 编译并启动 C++ 后端（gRPC:50051 + HTTP:9001）
+cd backend_server && mkdir -p out && cd out
+cmake .. && cmake --build .
+./cpp_service_server &         # 终端1（后台）
+
+# 6. 启动 Python Agent
+cd ../../ && python main.py    # 终端2
 ```
 
 ### 8.2 生产环境
@@ -1157,8 +1178,9 @@ A: 考虑使用异步任务队列（Celery）或流式响应。
 ## 文档变更历史
 
 | 版本 | 日期 | 作者 | 变更说明 |
-|------|------|------|----------|
+| --- | --- | --- | --- |
 | 1.0.0 | 2026-03-11 | hfy | 初始版本 |
+| 1.1.0 | 2026-03-13 | hfy | 集成 gRPC + Crow 双协议后端，更新架构图和部署文档 |
 
 ---
 

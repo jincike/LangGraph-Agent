@@ -35,7 +35,7 @@ def agent_node(state):
         logger.error(f"Agent node error: {e}")
         error_count = state.get("error_count", 0)
         return {
-            "messages": [AIMessage(content=f"处理出错: {str(e)}")],
+            "messages": [AIMessage(content=f"Error: {str(e)}")],
             "error_count": error_count + 1
         }
 
@@ -44,5 +44,5 @@ def error_handler_node(state):
     """错误处理节点"""
     logger.warning("Error handler triggered")
     return {
-        "messages": [AIMessage(content="抱歉，处理请求时出现错误，请稍后重试。")]
+        "messages": [AIMessage(content="An error occurred. Please try again.")]
     }

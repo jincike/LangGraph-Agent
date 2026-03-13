@@ -25,9 +25,10 @@ LangGraph_demo/
 ├── api/               # FastAPI 接口
 │   └── main.py
 ├── client/            # 客户端
-│   ├── base_client.py # 基础客户端
-│   ├── cpp_client.py  # C++ 服务客户端
-│   └── rpc_client.py
+│   ├── base_client.py        # 基础客户端
+│   ├── service_client.py     # 客户端工厂
+│   ├── grpc_service_client.py
+│   └── http_service_client.py
 ├── config/            # 配置
 │   ├── settings.py    # 统一配置
 │   └── llm_config.py
@@ -37,7 +38,17 @@ LangGraph_demo/
 ├── tools/             # 工具
 │   ├── registry.py    # 工具注册
 │   ├── cpp_add_tool.py
-│   └── multiply_tool.py
+│   ├── multiply_tool.py
+│   └── mission_tool.py
+├── backend_server/    # C++ 后端服务
+│   ├── src/
+│   │   ├── service_impl.cpp  # 业务逻辑层
+│   │   ├── grpc_server.cpp   # gRPC 协议适配
+│   │   └── crow_server.cpp   # HTTP 协议适配
+│   ├── proto/
+│   │   └── service.proto     # gRPC 接口定义
+│   ├── main.cpp              # 入口
+│   └── CMakeLists.txt
 ├── tests/             # 测试
 ├── .env.example       # 环境变量示例
 └── requirements.txt   # 依赖
@@ -62,9 +73,34 @@ cp .env.example .env
 
 ### 3. 启动 C++ 后端服务
 
+**安装系统依赖（Ubuntu / Debian）：**
+
 ```bash
-python cpp_backend/fack_cpp_server.py
+sudo apt-get install -y \
+    libprotobuf-dev protobuf-compiler \
+    libgrpc++-dev libgrpc-dev \
+    protobuf-compiler-grpc \
+    libasio-dev
 ```
+
+> Crow 由 CMake FetchContent 在构建时自动下载，无需手动安装。
+
+**编译：**
+
+```bash
+cd backend_server
+mkdir -p out && cd out
+cmake ..
+cmake --build .
+```
+
+**启动（同时监听 gRPC:50051 和 HTTP:9001）：**
+
+```bash
+./cpp_service_server
+```
+
+> 详细说明见 [backend_server/README.md](backend_server/README.md)
 
 ### 4. 运行 Agent
 
@@ -107,10 +143,18 @@ curl -X POST "http://localhost:8000/agent/invoke" \
 
 ## 架构特点
 
-### 1. 配置管理
+### 1. C++ 后端三层架构
+
+- **业务逻辑层**：`service_impl.cpp` 实现核心算法，与协议无关
+- **协议适配层**：`grpc_server.cpp` 和 `crow_server.cpp` 分别处理 gRPC 和 HTTP 协议
+- **双协议支持**：同一进程同时提供 gRPC（高性能）和 HTTP（易调试）接口
+- **状态共享**：两种协议共享业务状态（如 `mission_counter`）
+
+### 2. 配置管理
+
 使用 Pydantic Settings 统一管理配置，支持环境变量和 .env 文件。
 
-### 2. 错误处理
+### 3. 错误处理
 - 自动重试机制（Tenacity）
 - 错误恢复节点
 - 错误计数和限制

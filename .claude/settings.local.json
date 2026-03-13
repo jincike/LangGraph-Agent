@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -r 'from tools' d:codeAIagentLangGraph_demo --include=*.py --exclude-dir=.venv)",
+      "Bash(git mv:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

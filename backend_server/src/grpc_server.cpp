@@ -1,10 +1,10 @@
 #include <iostream>
 #include <memory>
 #include <string>
-#include <atomic>
 
 #include <grpcpp/grpcpp.h>
 #include "service.grpc.pb.h"
+#include "service_impl.h"
 
 using grpc::Server;
 using grpc::ServerBuilder;
@@ -19,57 +19,45 @@ using cpp_service::MultiplyResponse;
 using cpp_service::CreateMissionRequest;
 using cpp_service::CreateMissionResponse;
 
-// ─── Service Implementation ───────────────────────────────────────────────────
+// ─── gRPC Protocol Adapter ────────────────────────────────────────────────────
+// 协议适配层：处理 gRPC 请求，调用业务逻辑层函数
+// 职责：Protobuf 序列化/反序列化、参数转换、结果封装
 
 class CppServiceImpl final : public CppService::Service {
 public:
-    CppServiceImpl() : mission_counter_(0) {}
-
-    // 加法
     Status Add(ServerContext* context,
                const AddRequest* request,
                AddResponse* response) override
     {
-        int32_t result = request->a() + request->b();
+        int32_t result = add_impl(request->a(), request->b());
         response->set_result(result);
         std::cout << "[Add] " << request->a() << " + " << request->b()
                   << " = " << result << std::endl;
         return Status::OK;
     }
 
-    // 乘法
     Status Multiply(ServerContext* context,
                     const MultiplyRequest* request,
                     MultiplyResponse* response) override
     {
-        int32_t result = request->a() * request->b();
+        int32_t result = multiply_impl(request->a(), request->b());
         response->set_result(result);
         std::cout << "[Multiply] " << request->a() << " * " << request->b()
                   << " = " << result << std::endl;
         return Status::OK;
     }
 
-    // 创建任务
     Status CreateMission(ServerContext* context,
                          const CreateMissionRequest* request,
                          CreateMissionResponse* response) override
     {
-        if (request->name().empty()) {
-            response->set_status("error: mission name cannot be empty");
-            response->set_id(-1);
-            return Status::OK;
-        }
-
-        int32_t id = ++mission_counter_;
-        response->set_status("success");
+        auto [status, id] = create_mission_impl(request->name());
+        response->set_status(status);
         response->set_id(id);
         std::cout << "[CreateMission] name=" << request->name()
-                  << " id=" << id << std::endl;
+                  << " status=" << status << " id=" << id << std::endl;
         return Status::OK;
     }
-
-private:
-    std::atomic<int32_t> mission_counter_;
 };
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
