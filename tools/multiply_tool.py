@@ -1,12 +1,19 @@
 from observability.logger import get_logger
 from tools.registry import register_tool
-from client.service_client import ServiceClient
+from functools import lru_cache
+from tools.validation import coerce_int32
 
 logger = get_logger(__name__)
-client = ServiceClient()
 
 
-@register_tool
+@lru_cache(maxsize=1)
+def _get_client():
+    """Lazy init client to avoid import-time hard dependency on gRPC stubs."""
+    from client.service_client import ServiceClient
+    return ServiceClient()
+
+
+@register_tool(category="backend", version="1.0")
 def multiply_fun(a: int, b: int) -> int:
     """
     Multiply two integers using C++ backend service.
@@ -22,11 +29,13 @@ def multiply_fun(a: int, b: int) -> int:
     Example: multiply_fun(3, 4) returns 12
     """
     try:
-        logger.info(f"multiply_fun tool is called, with a={a}, b={b}")
-        result = client.multiply(a,b)
-        logger.info(f"multiply_fun tool is called success, with result={result}")
+        left = coerce_int32(a, field_name="a")
+        right = coerce_int32(b, field_name="b")
+        logger.info("multiply_fun tool called, a=%s, b=%s", left, right)
+        result = _get_client().multiply(left, right)
+        logger.info("multiply_fun tool success, result=%s", result)
         return result
     except Exception as e:
-        logger.error(f"multiply_fun tool error: {e}")
+        logger.error("multiply_fun tool error: %s", e)
         raise    # 让错误可见，不要被 LLM 静默 fallback
    

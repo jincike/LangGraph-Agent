@@ -1,11 +1,14 @@
 from langchain_core.messages import AIMessage, SystemMessage
 
 from config.llm_config import get_llm
+from tools import load_builtin_tools
 from tools.registry import TOOLS
 from observability.logger import get_logger
 
 logger = get_logger(__name__)
 llm = get_llm()
+# Ensure tools are registered before binding to the LLM.
+load_builtin_tools()
 llm_with_tools = llm.bind_tools(TOOLS, tool_choice="auto") #传入tool的“说明书”，工具执行还是在当前本地
 
 SYSTEM_PROMPT = SystemMessage(content=(

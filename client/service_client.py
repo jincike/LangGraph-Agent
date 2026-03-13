@@ -15,6 +15,7 @@ import logging
 
 from config.settings import get_settings
 
+logger = logging.getLogger(__name__)
 
 # ─── 抽象接口 ─────────────────────────────────────────────────────────────────
 
@@ -36,12 +37,28 @@ class AbstractServiceClient(ABC):
 
 # ─── 工厂函数 ─────────────────────────────────────────────────────────────────
 
+def _create_grpc_client() -> AbstractServiceClient:
+    """创建 gRPC 客户端（延迟导入，避免硬依赖）"""
+    from client.grpc_service_client import GrpcServiceClient
+    return GrpcServiceClient()
+
+
+def _create_http_client() -> AbstractServiceClient:
+    """创建 HTTP 客户端"""
+    from client.http_service_client import HttpServiceClient
+    return HttpServiceClient()
+
+
 def ServiceClient() -> AbstractServiceClient:
     """根据配置返回对应的客户端实例（USE_GRPC=true → gRPC，false → HTTP）"""
     if get_settings().USE_GRPC:
-        from client.grpc_service_client import GrpcServiceClient
-        logging.getLogger(__name__).debug("ServiceClient: using gRPC")
-        return GrpcServiceClient()
-    from client.http_service_client import HttpServiceClient
-    logging.getLogger(__name__).debug("ServiceClient: using HTTP")
-    return HttpServiceClient()
+        try:
+            logger.debug("ServiceClient: using gRPC")
+            return _create_grpc_client()
+        except (ImportError, ModuleNotFoundError) as exc:
+            logger.warning(
+                "ServiceClient: gRPC unavailable, fallback to HTTP. reason=%s",
+                exc,
+            )
+    logger.debug("ServiceClient: using HTTP")
+    return _create_http_client()

@@ -1,8 +1,13 @@
+import os
 import pytest
 from langchain_core.messages import HumanMessage
 from agent.graph import graph
 
 CONFIG = {"configurable": {"thread_id": "test-session"}}
+pytestmark = pytest.mark.skipif(
+    os.getenv("RUN_INTEGRATION_TESTS") != "1",
+    reason="Set RUN_INTEGRATION_TESTS=1 to run integration tests.",
+)
 
 
 def test_multiply_tool():

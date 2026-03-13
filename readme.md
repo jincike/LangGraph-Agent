@@ -17,7 +17,7 @@
 ## 项目结构
 
 ```
-LangGraph_demo/
+LangGraph-Agent/
 ├── agent/              # Agent 核心逻辑
 │   ├── graph.py       # Graph 定义
 │   ├── nodes.py       # 节点实现
@@ -28,7 +28,8 @@ LangGraph_demo/
 │   ├── base_client.py        # 基础客户端
 │   ├── service_client.py     # 客户端工厂
 │   ├── grpc_service_client.py
-│   └── http_service_client.py
+│   ├── http_service_client.py
+│   └── generated/            # gRPC Python 桩代码（可由脚本生成）
 ├── config/            # 配置
 │   ├── settings.py    # 统一配置
 │   └── llm_config.py
@@ -37,7 +38,7 @@ LangGraph_demo/
 │   └── tracer.py      # 追踪
 ├── tools/             # 工具
 │   ├── registry.py    # 工具注册
-│   ├── cpp_add_tool.py
+│   ├── calculator_tool.py
 │   ├── multiply_tool.py
 │   └── mission_tool.py
 ├── backend_server/    # C++ 后端服务
@@ -104,6 +105,12 @@ cmake --build .
 
 ### 4. 运行 Agent
 
+如果你使用 gRPC（`USE_GRPC=true`），首次运行前需生成 Python 桩代码：
+
+```bash
+python scripts/generate_proto.py
+```
+
 **CLI 模式：**
 ```bash
 export PYTHONIOENCODING=utf-8
@@ -119,7 +126,13 @@ python api/main.py
 ### 5. 运行测试
 
 ```bash
-pytest tests/
+python -m pytest tests/
+```
+
+默认仅运行单元测试；集成测试（需要真实 LLM 与后端服务）可通过环境变量开启：
+
+```bash
+RUN_INTEGRATION_TESTS=1 python -m pytest tests/test_agent.py
 ```
 
 ## API 使用
@@ -216,14 +229,15 @@ def get_resource(resource_id: int) -> str:
 
 **步骤 2：注册工具**
 
-在 `tools/__init__.py` 中导入（触发装饰器）：
+在 `tools/__init__.py` 的 `_DEFAULT_TOOL_MODULES` 中追加模块：
 
 ```python
-# 导入模块触发 @register_tool 装饰器
-import tools.cpp_add_tool
-import tools.multiply_tool
-import tools.mission_tool
-import tools.get_resource_tool  # 新增
+_DEFAULT_TOOL_MODULES = (
+    "tools.calculator_tool",
+    "tools.mission_tool",
+    "tools.multiply_tool",
+    "tools.get_resource_tool",  # 新增
+)
 ```
 
 **步骤 3：测试工具**
