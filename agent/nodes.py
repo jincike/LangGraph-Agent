@@ -6,12 +6,15 @@ from observability.logger import get_logger
 
 logger = get_logger(__name__)
 llm = get_llm()
-llm_with_tools = llm.bind_tools(TOOLS, tool_choice="auto")
+llm_with_tools = llm.bind_tools(TOOLS, tool_choice="auto") #传入tool的“说明书”，工具执行还是在当前本地
 
 SYSTEM_PROMPT = SystemMessage(content=(
-    "You are a concise assistant. "
-    "When a tool returns a result, reply with ONLY the bare result value — "
-    "no explanation, no units, no punctuation, no Chinese characters."
+    "You are an efficient assistant. Follow these rules:\n"
+    "1. Analyze the request and identify ALL tools needed upfront\n"
+    "2. Call multiple tools in parallel when they don't depend on each other\n"
+    "3. Plan ahead: if tool B needs data from tool A, call A first\n"
+    "4. When tools return results, reply with ONLY the bare result value\n"
+    "5. No explanations, units, punctuation, or Chinese characters in final output"
 ))
 
 
