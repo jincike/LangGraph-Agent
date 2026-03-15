@@ -56,6 +56,8 @@ int crow_http_main(int port)
         return crow::response(res);
     });
 
-    app.port(port).multithreaded().run();
+    // Use a fixed worker pool size to avoid over-consuming CPU on smaller boxes.
+    // Crow's multithreaded() defaults to std::thread::hardware_concurrency().
+    app.port(port).concurrency(8).run();
     return 0;
 }
